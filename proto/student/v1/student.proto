@@ -1,0 +1,38 @@
+syntax = "proto3";
+
+package student.v1;
+
+option go_package = "grpc-protobuffers/proto/student/v1";
+
+// Mensajes de datos
+message Student {
+    string id = 1;
+    string name = 2;
+    int32 age = 3;
+}
+
+// Mensajes de solicitud (Request) y respuesta (Response)
+// Siguiendo la convención de nombrar específicamente las estructuras para RPC.
+message GetStudentRequest {
+    string id = 1;
+}
+
+message GetStudentResponse {
+    Student student = 1;
+}
+
+message SetStudentRequest {
+    Student student = 1;
+}
+
+message SetStudentResponse {
+    string id = 1;
+}
+
+// Definición del servicio
+service StudentService {
+    // Solución 1: Usar GetStudentRequest y GetStudentResponse
+    rpc GetStudent(GetStudentRequest) returns (GetStudentResponse);
+    // Solución 2: Usar SetStudentRequest
+    rpc SetStudent(SetStudentRequest) returns (SetStudentResponse);
+}

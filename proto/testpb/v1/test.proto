@@ -1,0 +1,81 @@
+syntax = "proto3";
+
+package testpb.v1;
+
+option go_package = "grpc-protobuffers/proto/testpb";
+
+message Test {
+    string id = 1;
+    string name = 2; 
+}
+
+message Question{
+    string id = 1;
+    string answer = 2;
+    string question = 3;
+    string test_id = 4;
+}
+
+message GetTestRequest {
+    string id = 1;
+}
+
+message GetTestResponse {
+    Test test = 1;
+}
+
+message SetTestRequest {
+    Test test = 1;
+}
+
+message SetTestResponse {
+    string id = 1;
+    string name = 2;
+}
+
+message SetQuestionRequest {
+    Question question = 1;
+}
+
+message SetQuestionResponse {
+    bool ok = 1;
+}
+
+message EnrollStudentRequest {
+    string user_id = 1;
+    string test_id = 2;
+}
+
+message EnrollStudentResponse {
+    bool ok = 1;
+}
+
+message GetStudentsPerTestRequest {
+    string test_id = 1;
+}
+
+message Student {
+    string id = 1;
+    string name = 2;
+    int32 age = 3;
+}
+
+message GetStudentsPerTestResponse {
+    Student student = 1;
+}
+
+message TakeTestRequest {
+    string answer = 1;
+    string test_id = 2;
+}
+
+
+service TestService {
+    rpc GetTest (GetTestRequest) returns (GetTestResponse);
+    rpc SetTest (SetTestRequest) returns (SetTestResponse);
+    rpc SetQuestion (stream SetQuestionRequest) returns (SetQuestionResponse);
+    rpc EnrollStudent (stream EnrollStudentRequest) returns (EnrollStudentResponse);
+    rpc GetStudentsPerTest (GetStudentsPerTestRequest) returns (stream GetStudentsPerTestResponse);
+    rpc TakeTest (stream TakeTestRequest) returns (stream Question);
+}
+

@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  database:
+    build:
+      context: ./database
+      dockerfile: Dockerfile
+    container_name: grpc-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: grpc_db
+      POSTGRES_USER: grpc_user
+      POSTGRES_PASSWORD: grpc_pass
+      POSTGRES_INITDB_ARGS: "--encoding=UTF-8 --locale=C"
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/up.sql:/docker-entrypoint-initdb.d/1.sql
+    networks:
+      - grpc-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U grpc_user -d grpc_db"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Optional: Adminer for database management
+  adminer:
+    image: adminer
+    restart: unless-stopped
+    ports:
+      - "8081:8080"
+    environment:
+      ADMINER_DEFAULT_SERVER: postgres
+    networks:
+      - grpc-network
+    depends_on:
+      - database
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  grpc-network:
+    driver: bridge
